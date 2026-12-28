@@ -1,0 +1,73 @@
+{
+  "id": "savings-dashboard",
+  "name": "Savings Dashboard",
+  "version": "1.0.0",
+  "description": "Track true monthly savings (total income minus actual expenses), savings rate, yearly comparisons, and historical trends.",
+  "author": "Community",
+  "main": "dist/addon.js",
+  "sdkVersion": "3.14.1",
+  "minWealthfolioVersion": "3.14.0",
+  "enabled": true,
+  "contributes": {
+    "routes": [
+      {
+        "id": "savings-dashboard"
+      }
+    ],
+    "links": {
+      "sidebar": [
+        {
+          "id": "savings-dashboard",
+          "route": "savings-dashboard",
+          "label": "Savings",
+          "icon": "piggy-bank",
+          "order": 35
+        }
+      ]
+    }
+  },
+  "hostDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.14.1",
+    "@wealthfolio/ui": "^3.14.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.7.0"
+  },
+  "permissions": [
+    {
+      "category": "accounts",
+      "functions": ["getAll"],
+      "purpose": "Read account names, types, and currencies to display and filter savings calculations."
+    },
+    {
+      "category": "activities",
+      "functions": ["getAll", "searchCashActivities"],
+      "purpose": "Read transaction history and enriched cash-flow classifications to compute monthly income, expenses, refunds, and excluded transfers."
+    },
+    {
+      "category": "spending",
+      "functions": ["isEnabled", "getCategories"],
+      "purpose": "Read spend category taxonomies (expense, income, saving) so categorized refunds offset expenses instead of inflating income."
+    },
+    {
+      "category": "currency",
+      "functions": ["getAll", "getRatesForDates"],
+      "purpose": "Convert multi-currency transactions into your Wealthfolio base currency using historical exchange rates."
+    },
+    {
+      "category": "settings",
+      "functions": ["get"],
+      "purpose": "Read your base currency and timezone preferences."
+    },
+    {
+      "category": "events",
+      "functions": ["onUpdateComplete"],
+      "purpose": "Refresh the Savings Dashboard automatically when portfolio or transaction data updates."
+    }
+  ],
+  "keywords": ["wealthfolio", "addon", "savings", "cashflow", "savings-rate", "personal-finance"],
+  "license": "MIT"
+}
