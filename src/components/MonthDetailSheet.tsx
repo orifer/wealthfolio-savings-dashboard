@@ -191,10 +191,13 @@ export function MonthDetailSheet({
                             )}
                           </span>
                         </div>
-                        <div className="mt-1 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="mt-1 w-full rounded-full overflow-hidden"
+                          style={{ height: 6, backgroundColor: "rgba(148, 163, 184, 0.2)" }}
+                        >
                           <div
-                            className="h-full rounded-full bg-rose-500/80 dark:bg-rose-400/80"
-                            style={{ width: `${widthPct}%` }}
+                            className="h-full rounded-full"
+                            style={{ width: `${widthPct}%`, backgroundColor: "#f43f5e" }}
                           />
                         </div>
                       </button>

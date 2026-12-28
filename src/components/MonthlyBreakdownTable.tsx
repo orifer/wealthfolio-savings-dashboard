@@ -16,6 +16,10 @@ import { ChevronRight } from "lucide-react";
 import { formatMonthLabel } from "../lib/dates";
 import type { MonthlySavingsRow } from "../types/savings";
 
+const EMERALD = "#10b981";
+const ROSE = "#f43f5e";
+const AMBER = "#f59e0b";
+
 interface MonthlyBreakdownTableProps {
   months: MonthlySavingsRow[];
   formatCurrency: (value: number) => string;
@@ -29,7 +33,6 @@ export function MonthlyBreakdownTable({
   formatRate,
   onSelectMonth,
 }: MonthlyBreakdownTableProps) {
-  // Show newest month at top for fast scanning
   const descending = months.slice().reverse();
 
   return (
@@ -54,63 +57,96 @@ export function MonthlyBreakdownTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {descending.map((row) => (
-                <TableRow
-                  key={row.monthKey}
-                  onClick={() => onSelectMonth(row)}
-                  className={`cursor-pointer transition-colors hover:bg-muted/50 ${
-                    row.isIncomplete ? "bg-muted/25" : ""
-                  }`}
-                >
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      <span>{formatMonthLabel(row.monthKey)}</span>
-                      {row.isIncomplete && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                          In progress
-                        </Badge>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">
-                    {formatCurrency(row.income)}
-                  </TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">
-                    <div>{formatCurrency(row.expenses)}</div>
-                    {row.refunds > 0 && (
-                      <div className="text-[11px] text-muted-foreground">
-                        incl. −{formatCurrency(row.refunds)} refund
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell
-                    className={`text-right font-mono font-semibold tabular-nums ${
-                      row.savings >= 0
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-rose-600 dark:text-rose-400"
-                    }`}
+              {descending.map((row) => {
+                const ratePct =
+                  row.savingsRate === null
+                    ? 0
+                    : Math.min(100, Math.abs(row.savingsRate * 100));
+                const isPos = row.savings >= 0;
+
+                return (
+                  <TableRow
+                    key={row.monthKey}
+                    onClick={() => onSelectMonth(row)}
+                    className="cursor-pointer transition-colors hover:bg-muted/50"
+                    style={
+                      row.isIncomplete
+                        ? { backgroundColor: "rgba(245, 158, 11, 0.05)" }
+                        : undefined
+                    }
                   >
-                    {formatCurrency(row.savings)}
-                  </TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">
-                    <Badge
-                      variant={
-                        row.savingsRate === null
-                          ? "outline"
-                          : row.savingsRate >= 0
-                            ? "secondary"
-                            : "destructive"
-                      }
-                      className="font-mono text-xs"
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{formatMonthLabel(row.monthKey)}</span>
+                        {row.isIncomplete && (
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] px-1.5 py-0"
+                            style={{ borderColor: "rgba(245, 158, 11, 0.45)", color: AMBER }}
+                          >
+                            In progress
+                          </Badge>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
+                      {formatCurrency(row.income)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
+                      <div>{formatCurrency(row.expenses)}</div>
+                      {row.refunds > 0 && (
+                        <div className="text-[11px] text-muted-foreground">
+                          incl. −{formatCurrency(row.refunds)} refund
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell
+                      className="text-right font-mono font-semibold tabular-nums"
+                      style={{ color: isPos ? EMERALD : ROSE }}
                     >
-                      {formatRate(row.savingsRate)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
-                    <ChevronRight className="h-4 w-4 inline-block" />
-                  </TableCell>
-                </TableRow>
-              ))}
+                      {formatCurrency(row.savings)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
+                      <div className="inline-flex items-center justify-end gap-2.5">
+                        <div
+                          className="hidden sm:block rounded-full overflow-hidden"
+                          style={{
+                            width: 56,
+                            height: 6,
+                            backgroundColor: "rgba(148, 163, 184, 0.2)",
+                          }}
+                        >
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${ratePct}%`,
+                              backgroundColor: isPos ? EMERALD : ROSE,
+                            }}
+                          />
+                        </div>
+                        <span
+                          className="text-xs font-semibold"
+                          style={{
+                            minWidth: 46,
+                            textAlign: "right",
+                            color:
+                              row.savingsRate === null
+                                ? "var(--muted-foreground)"
+                                : isPos
+                                  ? EMERALD
+                                  : ROSE,
+                          }}
+                        >
+                          {formatRate(row.savingsRate)}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right text-muted-foreground">
+                      <ChevronRight className="h-4 w-4 inline-block" />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

@@ -1,7 +1,7 @@
 {
   "id": "savings-dashboard",
   "name": "Savings Dashboard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Track true monthly savings (total income minus actual expenses), savings rate, yearly comparisons, and historical trends.",
   "author": "orifer",
   "homepage": "https://github.com/orifer/wealthfolio-savings-dashboard",

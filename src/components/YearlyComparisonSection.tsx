@@ -26,6 +26,10 @@ import {
 import { formatShortMonthName } from "../lib/dates";
 import type { MonthlySavingsRow, YearlySavingsRow } from "../types/savings";
 
+const EMERALD = "#10b981";
+const ROSE = "#f43f5e";
+const AMBER = "#f59e0b";
+
 interface YearlyComparisonSectionProps {
   years: YearlySavingsRow[];
   months: MonthlySavingsRow[];
@@ -35,11 +39,11 @@ interface YearlyComparisonSectionProps {
 }
 
 const YEAR_LINE_COLORS = [
-  "var(--color-emerald-500, #10b981)",
-  "var(--color-blue-500, #3b82f6)",
-  "var(--color-amber-500, #f59e0b)",
-  "var(--color-violet-500, #8b5cf6)",
-  "var(--color-pink-500, #ec4899)",
+  "#10b981",
+  "#3b82f6",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
 ];
 
 export function YearlyComparisonSection({
@@ -51,7 +55,6 @@ export function YearlyComparisonSection({
 }: YearlyComparisonSectionProps) {
   if (years.length === 0) return null;
 
-  // Build Jan..Dec overlay dataset for up to the 5 most recent years in range
   const chartYears = years.slice(0, 5).map((y) => y.year);
   const byYearMonth = new Map<string, MonthlySavingsRow>();
   for (const m of months) {
@@ -101,7 +104,11 @@ export function YearlyComparisonSection({
                       <div className="flex items-center gap-2">
                         <span>{row.year}</span>
                         {row.isIncomplete && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] px-1.5 py-0"
+                            style={{ borderColor: "rgba(245, 158, 11, 0.45)", color: AMBER }}
+                          >
                             YTD
                           </Badge>
                         )}
@@ -114,11 +121,8 @@ export function YearlyComparisonSection({
                       {formatCurrency(row.expenses)}
                     </TableCell>
                     <TableCell
-                      className={`text-right font-mono font-semibold tabular-nums ${
-                        row.savings >= 0
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-rose-600 dark:text-rose-400"
-                      }`}
+                      className="text-right font-mono font-semibold tabular-nums"
+                      style={{ color: row.savings >= 0 ? EMERALD : ROSE }}
                     >
                       {formatCurrency(row.savings)}
                     </TableCell>
@@ -131,11 +135,9 @@ export function YearlyComparisonSection({
                     <TableCell className="text-right font-mono tabular-nums">
                       {row.yoySavingsChangePct !== null ? (
                         <span
-                          className={
-                            row.yoySavingsChangePct >= 0
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
-                          }
+                          style={{
+                            color: row.yoySavingsChangePct >= 0 ? EMERALD : ROSE,
+                          }}
                         >
                           {row.yoySavingsChangePct >= 0 ? "+" : ""}
                           {(row.yoySavingsChangePct * 100).toFixed(1)}%
@@ -162,26 +164,29 @@ export function YearlyComparisonSection({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div style={{ width: "100%", height: 270 }}>
+              <ResponsiveContainer width="100%" height={270}>
                 <LineChart data={overlayData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-border/60" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="currentColor"
+                    strokeOpacity={0.12}
+                  />
                   <XAxis
                     dataKey="monthLabel"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11 }}
-                    className="fill-muted-foreground"
+                    tick={{ fontSize: 11, fill: "currentColor", opacity: 0.65 }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(val: number) => formatCompactCurrency(val)}
                     width={64}
-                    tick={{ fontSize: 11 }}
-                    className="fill-muted-foreground"
+                    tick={{ fontSize: 11, fill: "currentColor", opacity: 0.65 }}
                   />
-                  <ReferenceLine y={0} className="stroke-border" />
+                  <ReferenceLine y={0} stroke="currentColor" strokeOpacity={0.25} />
                   <Tooltip
                     formatter={(value: unknown, name: unknown) => [
                       typeof value === "number" ? formatCurrency(value) : "—",
@@ -203,7 +208,7 @@ export function YearlyComparisonSection({
                       name={String(yr)}
                       stroke={YEAR_LINE_COLORS[idx % YEAR_LINE_COLORS.length]}
                       strokeWidth={idx === 0 ? 2.5 : 1.75}
-                      dot={{ r: 2.5 }}
+                      dot={{ r: 3 }}
                       connectNulls
                     />
                   ))}

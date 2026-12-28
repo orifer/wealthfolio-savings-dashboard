@@ -2,6 +2,18 @@
 
 All notable changes to the **Savings Dashboard** addon will be documented in this file.
 
+## [1.2.0] - 2026-12-28
+
+### Fixed
+- Fixed chart containers collapsing to 0px height in Wealthfolio's host stylesheet by using explicit inline dimensions and semantic SVG/CSS colors (all charts and emerald/rose accents now render reliably across every Wealthfolio theme).
+
+### Added
+- **Cumulative Savings** gradient area chart mode on the main historical chart.
+- **Where Your Income Went** donut chart showing Saved vs. Actual Expenses with the period savings rate centered inside.
+- **Period Highlights & Monthly Savings Heatmap**: clickable Best Month / Lowest Month cards and a color-coded monthly consistency heatmap.
+- **Visual KPI cards**: circular savings-rate radial gauge on Last Completed Month, kept-vs-spent progress bars on Current Month and Total Saved, and a completed-months sparkline on Average Monthly Savings.
+- **Inline savings-rate visual bars** in the Monthly Breakdown table.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

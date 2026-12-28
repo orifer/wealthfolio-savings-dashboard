@@ -20,6 +20,7 @@ import { KpiCards } from "../components/KpiCards";
 import { MonthDetailSheet } from "../components/MonthDetailSheet";
 import { MonthlyBreakdownTable } from "../components/MonthlyBreakdownTable";
 import { MonthlySavingsChart } from "../components/MonthlySavingsChart";
+import { SavingsInsightsRow } from "../components/SavingsInsightsRow";
 import { SettingsSheet } from "../components/SettingsSheet";
 import { YearlyComparisonSection } from "../components/YearlyComparisonSection";
 import { useSavingsData } from "../hooks/useSavingsData";
@@ -309,6 +310,7 @@ export function SavingsDashboardPage({ ctx }: { ctx: AddonContext }) {
 
             <KpiCards
               summary={report.summary}
+              months={report.months}
               formatCurrency={formatters.formatCurrency}
               formatRate={formatters.formatRate}
               includeCurrentInAverages={settings.includeCurrentMonthInAverages}
@@ -320,6 +322,14 @@ export function SavingsDashboardPage({ ctx }: { ctx: AddonContext }) {
               savingsRateTargetPct={settings.savingsRateTargetPct}
               formatCurrency={formatters.formatCurrency}
               formatCompactCurrency={formatters.formatCompactCurrency}
+              formatRate={formatters.formatRate}
+              onSelectMonth={(m) => setSelectedMonth(m)}
+            />
+
+            <SavingsInsightsRow
+              summary={report.summary}
+              months={report.months}
+              formatCurrency={formatters.formatCurrency}
               formatRate={formatters.formatRate}
               onSelectMonth={(m) => setSelectedMonth(m)}
             />
