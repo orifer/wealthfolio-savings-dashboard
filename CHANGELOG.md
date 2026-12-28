@@ -2,6 +2,14 @@
 
 All notable changes to the **Savings Dashboard** addon will be documented in this file.
 
+## [1.3.1] - 2026-12-28
+
+### Fixed
+- Fixed table header and cell alignment in **Monthly Breakdown** and **Yearly Comparison** using explicit inline `textAlign` styles so numeric columns align cleanly under their headers across all Wealthfolio themes.
+
+### Docs
+- Revamped `README.md` with badges, feature overview, financial rules table, and quick-install instructions.
+
 ## [1.3.0] - 2026-12-28
 
 ### Changed

@@ -93,19 +93,19 @@ export function YearlyComparisonSection({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Year</TableHead>
-                  <TableHead className="text-right">Income</TableHead>
-                  <TableHead className="text-right">Expenses</TableHead>
-                  <TableHead className="text-right">Total Saved</TableHead>
-                  <TableHead className="text-right">Avg / Mo</TableHead>
-                  <TableHead className="text-right">Rate</TableHead>
-                  <TableHead className="text-right">YoY</TableHead>
+                  <TableHead style={{ textAlign: "left" }}>Year</TableHead>
+                  <TableHead style={{ textAlign: "right" }}>Income</TableHead>
+                  <TableHead style={{ textAlign: "right" }}>Expenses</TableHead>
+                  <TableHead style={{ textAlign: "right" }}>Total Saved</TableHead>
+                  <TableHead style={{ textAlign: "right" }}>Avg / Mo</TableHead>
+                  <TableHead style={{ textAlign: "right" }}>Rate</TableHead>
+                  <TableHead style={{ textAlign: "right" }}>YoY</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {years.map((row) => (
                   <TableRow key={row.year}>
-                    <TableCell className="font-medium">
+                    <TableCell className="font-medium" style={{ textAlign: "left" }}>
                       <div className="flex items-center gap-2">
                         <span>{row.year}</span>
                         {row.isIncomplete && (
@@ -119,25 +119,25 @@ export function YearlyComparisonSection({
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">
+                    <TableCell className="font-mono tabular-nums" style={{ textAlign: "right" }}>
                       {formatCurrency(row.income)}
                     </TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">
+                    <TableCell className="font-mono tabular-nums" style={{ textAlign: "right" }}>
                       {formatCurrency(row.expenses)}
                     </TableCell>
                     <TableCell
-                      className="text-right font-mono font-semibold tabular-nums"
-                      style={{ color: row.savings >= 0 ? EMERALD : ROSE }}
+                      className="font-mono font-semibold tabular-nums"
+                      style={{ textAlign: "right", color: row.savings >= 0 ? EMERALD : ROSE }}
                     >
                       {formatCurrency(row.savings)}
                     </TableCell>
-                    <TableCell className="text-right font-mono tabular-nums text-muted-foreground">
+                    <TableCell className="font-mono tabular-nums text-muted-foreground" style={{ textAlign: "right" }}>
                       {formatCurrency(row.avgMonthlySavings)}
                     </TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">
+                    <TableCell className="font-mono tabular-nums" style={{ textAlign: "right" }}>
                       {formatRate(row.savingsRate)}
                     </TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">
+                    <TableCell className="font-mono tabular-nums" style={{ textAlign: "right" }}>
                       {row.yoySavingsChangePct !== null ? (
                         <span
                           style={{
