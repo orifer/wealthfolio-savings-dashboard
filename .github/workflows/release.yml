@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify tag matches manifest and package version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          MANIFEST_VERSION=$(node -p "require('./manifest.json').version")
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          echo "Tag: $TAG_VERSION | manifest.json: $MANIFEST_VERSION | package.json: $PKG_VERSION"
+          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ] || [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "Error: Tag version ($TAG_VERSION) must match manifest.json ($MANIFEST_VERSION) and package.json ($PKG_VERSION)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build and package addon
+        run: npm run bundle
+
+      - name: Generate SHA-256 checksum
+        run: |
+          cd dist
+          ZIP_NAME=$(ls savings-dashboard-*.zip)
+          sha256sum "$ZIP_NAME" > "${ZIP_NAME}.sha256"
+          cat "${ZIP_NAME}.sha256"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/savings-dashboard-*.zip
+            dist/savings-dashboard-*.zip.sha256

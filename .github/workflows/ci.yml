@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build and package addon
+        run: npm run bundle
+
+      - name: Verify zip contents
+        run: |
+          ZIP_FILE=$(ls dist/savings-dashboard-*.zip)
+          echo "Packaged: $ZIP_FILE"
+          unzip -l "$ZIP_FILE"
+          unzip -Z1 "$ZIP_FILE" | grep -qx "manifest.json"
+          unzip -Z1 "$ZIP_FILE" | grep -qx "dist/addon.js"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: savings-dashboard-addon
+          path: dist/savings-dashboard-*.zip
+          retention-days: 14

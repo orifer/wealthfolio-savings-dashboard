@@ -5,6 +5,11 @@
   "type": "module",
   "main": "dist/addon.js",
   "keywords": ["wealthfolio", "addon", "savings", "personal-finance"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orifer/wealthfolio-savings-dashboard.git"
+  },
+  "homepage": "https://github.com/orifer/wealthfolio-savings-dashboard#readme",
   "license": "MIT",
   "scripts": {
     "build": "vite build",

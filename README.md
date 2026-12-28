@@ -1,5 +1,7 @@
 # Savings Dashboard (Wealthfolio Addon)
 
+[![CI](https://github.com/orifer/wealthfolio-savings-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/orifer/wealthfolio-savings-dashboard/actions/workflows/ci.yml)
+
 A Wealthfolio addon that measures **true monthly savings** and how they evolve over time:
 
 $$\text{Monthly Savings} = \text{Total Income} - \text{Actual Expenses}$$
@@ -77,11 +79,12 @@ This generates `dist/savings-dashboard-1.0.0.zip`.
 
 ## Installation (Self-Hosted Docker / Unraid & Desktop)
 
-1. Open your Wealthfolio web UI (e.g. `http://<unraid-ip>:8088`) or Desktop app.
-2. Go to **Settings → Addons**.
-3. Click **Install from File** (or drag-and-drop) and select `dist/savings-dashboard-1.0.0.zip`.
-4. Review and approve the requested read-only permissions.
-5. Click **Savings** in the left sidebar.
+1. Download the latest `savings-dashboard-<version>.zip` from the [GitHub Releases](https://github.com/orifer/wealthfolio-savings-dashboard/releases) page (or build it locally with `npm run bundle`).
+2. Open your Wealthfolio web UI (e.g. `http://<unraid-ip>:8088`) or Desktop app.
+3. Go to **Settings → Addons**.
+4. Click **Install from File** (or drag-and-drop) and select the `.zip` file.
+5. Review and approve the requested read-only permissions.
+6. Click **Savings** in the left sidebar.
 
 Because Wealthfolio stores installed addons and addon settings (`ctx.api.storage`) inside its persistent `/data` volume, the addon and your dashboard preferences automatically survive container restarts and upgrades on Unraid.
 
