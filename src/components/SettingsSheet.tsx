@@ -2,6 +2,7 @@ import type { Account } from "@wealthfolio/addon-sdk";
 import {
   Button,
   Checkbox,
+  Input,
   Label,
   ScrollArea,
   Select,
@@ -148,6 +149,36 @@ export function SettingsSheet({
                     <SelectItem value="6">6 months</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <Label htmlFor="savings-rate-target">Savings rate target (%)</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Optional reference line on the Savings Rate chart (e.g. 30).
+                  </p>
+                </div>
+                <Input
+                  id="savings-rate-target"
+                  type="number"
+                  min={1}
+                  max={100}
+                  step={1}
+                  placeholder="Off"
+                  className="w-24 text-right font-mono"
+                  value={settings.savingsRateTargetPct ?? ""}
+                  onChange={(e) => {
+                    const raw = e.target.value.trim();
+                    if (!raw) {
+                      onUpdateSettings({ savingsRateTargetPct: null });
+                      return;
+                    }
+                    const parsed = Number(raw);
+                    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 100) {
+                      onUpdateSettings({ savingsRateTargetPct: Math.round(parsed) });
+                    }
+                  }}
+                />
               </div>
             </div>
 

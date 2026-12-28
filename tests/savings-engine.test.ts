@@ -6,9 +6,10 @@ import type {
   ExchangeRate,
   SpendCategory,
 } from "@wealthfolio/addon-sdk";
-import { buildSavingsReport } from "../src/lib/aggregator";
+import { buildSavingsReport, computeMonthCategoryBreakdown } from "../src/lib/aggregator";
 import { classifyActivities, type ClassificationContext } from "../src/lib/classifier";
 import { extractCalendarDate, resolveMonthWindow } from "../src/lib/dates";
+import { buildMonthlySavingsCsv } from "../src/lib/exportCsv";
 import { convertToBaseCurrency, makeHistoricalFxKey } from "../src/lib/fx";
 import { DEFAULT_SAVINGS_SETTINGS, type SavingsSettings } from "../src/types/savings";
 
@@ -615,5 +616,149 @@ describe("Savings Dashboard financial engine", () => {
     });
     expect(fxRes.baseAmount).toBe(100);
     expect(fxRes.fxSource).toBe("same_currency");
+  });
+
+  it("computes category expense breakdown netting refunds in the same category", () => {
+    const housingCat: SpendCategory = {
+      kind: "expense",
+      taxonomyId: "tax-exp",
+      categoryId: "cat-housing",
+      key: "housing",
+      name: "Housing",
+      path: "Housing",
+    };
+    const travelCat: SpendCategory = {
+      kind: "expense",
+      taxonomyId: "tax-exp",
+      categoryId: "cat-travel",
+      key: "travel",
+      name: "Travel",
+      path: "Travel",
+    };
+
+    const activities: ActivityDetails[] = [
+      makeActivity({ id: "sal", activityType: "DEPOSIT", amount: "4000", date: "2026-03-01" }),
+      makeActivity({ id: "rent", activityType: "WITHDRAWAL", amount: "1500", date: "2026-03-02" }),
+      makeActivity({ id: "flight", activityType: "WITHDRAWAL", amount: "600", date: "2026-03-05" }),
+      makeActivity({ id: "flight-ref", activityType: "DEPOSIT", amount: "200", date: "2026-03-09" }),
+    ];
+
+    const cashById = new Map<string, CashActivity>([
+      [
+        "rent",
+        makeCashActivity("rent", {
+          activityType: "WITHDRAWAL",
+          cashFlowBucket: "spending",
+          netAmount: -1500,
+          assignments: [
+            {
+              id: "a1",
+              activityId: "rent",
+              taxonomyId: "tax-exp",
+              categoryId: "cat-housing",
+              weight: 1,
+              source: "manual",
+              createdAt: "2026-03-02T00:00:00Z",
+              updatedAt: "2026-03-02T00:00:00Z",
+            },
+          ],
+        }),
+      ],
+      [
+        "flight",
+        makeCashActivity("flight", {
+          activityType: "WITHDRAWAL",
+          cashFlowBucket: "spending",
+          netAmount: -600,
+          assignments: [
+            {
+              id: "a2",
+              activityId: "flight",
+              taxonomyId: "tax-exp",
+              categoryId: "cat-travel",
+              weight: 1,
+              source: "manual",
+              createdAt: "2026-03-05T00:00:00Z",
+              updatedAt: "2026-03-05T00:00:00Z",
+            },
+          ],
+        }),
+      ],
+      [
+        "flight-ref",
+        makeCashActivity("flight-ref", {
+          activityType: "DEPOSIT",
+          cashFlowBucket: "spending",
+          netAmount: 200,
+          assignments: [
+            {
+              id: "a3",
+              activityId: "flight-ref",
+              taxonomyId: "tax-exp",
+              categoryId: "cat-travel",
+              weight: 1,
+              source: "manual",
+              createdAt: "2026-03-09T00:00:00Z",
+              updatedAt: "2026-03-09T00:00:00Z",
+            },
+          ],
+        }),
+      ],
+    ]);
+
+    const classified = classifyActivities(
+      activities,
+      makeCtx({
+        cashActivitiesById: cashById,
+        categoriesById: new Map([
+          [housingCat.categoryId, housingCat],
+          [travelCat.categoryId, travelCat],
+        ]),
+      }),
+    );
+
+    const report = buildSavingsReport(classified, {
+      baseCurrency: "EUR",
+      preset: "ALL",
+      settings: DEFAULT_SAVINGS_SETTINGS,
+      currentMonthKey: "2026-04",
+    });
+
+    const march = report.months.find((m) => m.monthKey === "2026-03")!;
+    const breakdown = computeMonthCategoryBreakdown(march);
+
+    expect(breakdown).toHaveLength(2);
+    expect(breakdown[0].categoryName).toBe("Housing");
+    expect(breakdown[0].netAmount).toBeCloseTo(1500, 6);
+    expect(breakdown[1].categoryName).toBe("Travel");
+    expect(breakdown[1].grossAmount).toBeCloseTo(600, 6);
+    expect(breakdown[1].refunds).toBeCloseTo(200, 6);
+    expect(breakdown[1].netAmount).toBeCloseTo(400, 6);
+    expect(breakdown[0].shareOfExpenses! + breakdown[1].shareOfExpenses!).toBeCloseTo(1, 6);
+  });
+
+  it("exports monthly savings breakdown to valid CSV newest-first", () => {
+    const activities: ActivityDetails[] = [
+      makeActivity({ id: "in-1", activityType: "DEPOSIT", amount: "4500", date: "2026-02-01" }),
+      makeActivity({ id: "out-1", activityType: "WITHDRAWAL", amount: "2800", date: "2026-02-10" }),
+      makeActivity({ id: "in-2", activityType: "DEPOSIT", amount: "5000", date: "2026-03-01" }),
+    ];
+
+    const classified = classifyActivities(activities, makeCtx());
+    const report = buildSavingsReport(classified, {
+      baseCurrency: "EUR",
+      preset: "ALL",
+      settings: DEFAULT_SAVINGS_SETTINGS,
+      currentMonthKey: "2026-03",
+    });
+
+    const csv = buildMonthlySavingsCsv(report.months, "EUR");
+    const lines = csv.trim().split("\n");
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toBe(
+      "Month,Status,Currency,Income,Gross Expenses,Refunds,Actual Expenses,Monthly Savings,Savings Rate (%)",
+    );
+    expect(lines[1]).toBe("2026-03,In progress,EUR,5000.00,0.00,0.00,0.00,5000.00,100.00");
+    expect(lines[2]).toBe("2026-02,Completed,EUR,4500.00,2800.00,0.00,2800.00,1700.00,37.78");
   });
 });

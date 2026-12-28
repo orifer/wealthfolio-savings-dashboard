@@ -1,7 +1,7 @@
 {
   "id": "savings-dashboard",
   "name": "Savings Dashboard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Track true monthly savings (total income minus actual expenses), savings rate, yearly comparisons, and historical trends.",
   "author": "orifer",
   "homepage": "https://github.com/orifer/wealthfolio-savings-dashboard",
@@ -68,6 +68,11 @@
       "category": "events",
       "functions": ["onUpdateComplete"],
       "purpose": "Refresh the Savings Dashboard automatically when portfolio or transaction data updates."
+    },
+    {
+      "category": "files",
+      "functions": ["openSaveDialog"],
+      "purpose": "Export your monthly savings breakdown to a CSV file."
     }
   ],
   "keywords": ["wealthfolio", "addon", "savings", "cashflow", "savings-rate", "personal-finance"],

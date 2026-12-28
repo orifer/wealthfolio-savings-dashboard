@@ -15,7 +15,7 @@ import {
   SelectValue,
   Skeleton,
 } from "@wealthfolio/ui";
-import { AlertTriangle, PiggyBank, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, Download, PiggyBank, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { KpiCards } from "../components/KpiCards";
 import { MonthDetailSheet } from "../components/MonthDetailSheet";
 import { MonthlyBreakdownTable } from "../components/MonthlyBreakdownTable";
@@ -25,6 +25,7 @@ import { YearlyComparisonSection } from "../components/YearlyComparisonSection";
 import { useSavingsData } from "../hooks/useSavingsData";
 import { useSavingsSettings } from "../hooks/useSavingsSettings";
 import { formatMonthLabel } from "../lib/dates";
+import { buildMonthlySavingsCsv } from "../lib/exportCsv";
 import type { DateRangePreset, MonthlySavingsRow } from "../types/savings";
 
 const RANGE_PRESETS: Array<{ value: DateRangePreset; label: string }> = [
@@ -109,6 +110,33 @@ export function SavingsDashboardPage({ ctx }: { ctx: AddonContext }) {
   const effectiveCustomEnd =
     customRange?.endMonth ?? (availableMonths[availableMonths.length - 1] || "");
 
+  const handleExportCsv = async () => {
+    if (!report || report.months.length === 0) return;
+    const csv = buildMonthlySavingsCsv(report.months, baseCurrency);
+    const filename = `savings-dashboard-${preset.toLowerCase()}.csv`;
+
+    try {
+      await ctx.api.files.openSaveDialog(csv, filename);
+      ctx.api.toast.success(`Exported ${filename}`);
+    } catch {
+      // Fallback to standard browser download if host save dialog is unavailable
+      try {
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        ctx.api.toast.success(`Exported ${filename}`);
+      } catch (err) {
+        ctx.api.toast.error(`Failed to export CSV: ${String(err)}`);
+      }
+    }
+  };
+
   return (
     <Page>
       <PageHeader
@@ -139,6 +167,18 @@ export function SavingsDashboardPage({ ctx }: { ctx: AddonContext }) {
                 </Button>
               ))}
             </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5"
+              onClick={() => void handleExportCsv()}
+              disabled={!report || report.months.length === 0}
+              title="Export monthly breakdown to CSV"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export</span>
+            </Button>
 
             <Button
               variant="outline"
@@ -277,6 +317,7 @@ export function SavingsDashboardPage({ ctx }: { ctx: AddonContext }) {
             <MonthlySavingsChart
               months={report.months}
               rollingAverageMonths={settings.rollingAverageMonths}
+              savingsRateTargetPct={settings.savingsRateTargetPct}
               formatCurrency={formatters.formatCurrency}
               formatCompactCurrency={formatters.formatCompactCurrency}
               formatRate={formatters.formatRate}

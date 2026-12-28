@@ -19,13 +19,14 @@ Unlike Wealthfolio's built-in Spending dashboard—which tracks transfers into s
   - Average monthly savings and weighted savings rate (excludes the incomplete current month by default, with a toggle in Settings)
   - Total saved, total income, and total expenses for the selected period
 - **Historical Monthly Savings Chart**:
-  - Switch between **Net Savings** (color-coded positive/negative bars with a hatched bar for the current incomplete month and an optional 3- or 6-month rolling average overlay) and **Income vs. Expenses**
-  - Click any month bar to audit every underlying transaction
+  - Switch between **Net Savings** (color-coded positive/negative bars with a hatched bar for the current incomplete month and an optional 3- or 6-month rolling average overlay), **Savings Rate (%)** (with an optional configurable target reference line), and **Income vs. Expenses**
+  - Click any month bar to inspect the category breakdown and audit every underlying transaction
 - **Yearly Comparisons**:
   - Year-by-year table of Income, Expenses, Total Saved, Average Monthly Savings, Savings Rate, and YoY change
   - Multi-year Jan–Dec overlay chart for spotting seasonal trends
-- **Monthly Breakdown & Transaction Audit Drawer**:
-  - Sortable monthly table with click-to-inspect drill-down showing transactions grouped into **Income**, **Expenses**, **Refunds**, and **Excluded (Transfers & Trades)**
+- **Monthly Breakdown, Category Drill-Down & CSV Export**:
+  - Sortable monthly table with click-to-inspect drill-down showing **Expenses by Category** (clickable to filter) and transactions grouped into **Income**, **Expenses**, **Refunds**, and **Excluded (Transfers & Trades)**
+  - One-click **Export** to CSV for the selected date range
 - **Configurable Date Ranges**: `6M`, `1Y`, `2Y`, `YTD`, `All`, or any **Custom** month-to-month range
 - **Multi-Currency Support**: Automatically converts foreign-currency transactions into Wealthfolio's base currency
 - **Native Theme Integration**: Built with `@wealthfolio/ui` and Wealthfolio's theme tokens (supports light and dark modes automatically)
@@ -102,6 +103,7 @@ All permissions are **read-only**:
 | `currency` | `getAll`, `getRatesForDates` | Convert multi-currency transactions to your Wealthfolio base currency |
 | `settings` | `get` | Read your configured base currency and timezone |
 | `events` | `onUpdateComplete` | Refresh the dashboard automatically when transactions change |
+| `files` | `openSaveDialog` | Export your monthly savings breakdown to a CSV file |
 
 ---
 

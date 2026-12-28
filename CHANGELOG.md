@@ -2,6 +2,13 @@
 
 All notable changes to the **Savings Dashboard** addon will be documented in this file.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- **Savings Rate (%) chart mode** with an optional configurable **Savings Rate Target** reference line in Settings.
+- **Expenses by Category breakdown** inside the Month Audit Drawer, netting category refunds and allowing one-click filtering of transactions by category.
+- **CSV export** for the monthly savings breakdown table (`ctx.api.files.openSaveDialog` with browser download fallback).
+
 ## [1.0.0] - 2026-12-28
 
 ### Added

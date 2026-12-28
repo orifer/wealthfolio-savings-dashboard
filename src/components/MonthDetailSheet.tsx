@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Badge,
   ScrollArea,
@@ -11,6 +11,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@wealthfolio/ui";
+import { computeMonthCategoryBreakdown } from "../lib/aggregator";
 import { formatMonthLabel } from "../lib/dates";
 import type { ClassifiedTransaction, MonthlySavingsRow, TransactionBucket } from "../types/savings";
 
@@ -34,6 +35,12 @@ export function MonthDetailSheet({
   formatRate,
 }: MonthDetailSheetProps) {
   const [filter, setFilter] = useState<BucketFilter>("all");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
+  const categoryBreakdown = useMemo(
+    () => (month ? computeMonthCategoryBreakdown(month) : []),
+    [month],
+  );
 
   if (!month) return null;
 
@@ -45,13 +52,31 @@ export function MonthDetailSheet({
     excluded: month.transactions.filter((t) => t.bucket === "excluded").length,
   };
 
-  const visible =
-    filter === "all"
-      ? month.transactions
-      : month.transactions.filter((t) => t.bucket === filter);
+  const visible = month.transactions.filter((t) => {
+    if (filter !== "all" && t.bucket !== filter) return false;
+    if (selectedCategory) {
+      const cat = t.categoryName?.trim() || "Uncategorized";
+      if (cat !== selectedCategory) return false;
+    }
+    return true;
+  });
+
+  const maxCategorySpend = Math.max(
+    ...categoryBreakdown.map((c) => Math.max(0, c.netAmount)),
+    1,
+  );
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) {
+          setSelectedCategory(null);
+          setFilter("all");
+        }
+        onOpenChange(nextOpen);
+      }}
+    >
       <SheetContent side="right" className="w-full sm:max-w-xl flex flex-col p-0">
         <SheetHeader className="p-6 pb-4 border-b">
           <div className="flex items-center gap-2">
@@ -63,7 +88,7 @@ export function MonthDetailSheet({
             )}
           </div>
           <SheetDescription>
-            Transaction breakdown showing how monthly savings was calculated.
+            Category breakdown and transaction audit for this month.
           </SheetDescription>
 
           <div className="grid grid-cols-3 gap-2 pt-3 text-xs">
@@ -119,22 +144,89 @@ export function MonthDetailSheet({
         </div>
 
         <ScrollArea className="flex-1 px-6 py-4">
-          {visible.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              No transactions in this bucket for {formatMonthLabel(month.monthKey)}.
-            </div>
-          ) : (
-            <div className="space-y-2.5 pb-6">
-              {visible.map((tx) => (
-                <TransactionAuditRow
-                  key={tx.rowKey}
-                  tx={tx}
-                  formatCurrency={formatCurrency}
-                  formatAmountInCurrency={formatAmountInCurrency}
-                />
-              ))}
-            </div>
-          )}
+          <div className="space-y-5 pb-6">
+            {/* Expense Breakdown by Category */}
+            {categoryBreakdown.length > 0 && (filter === "all" || filter === "expense" || filter === "refund") && (
+              <div className="space-y-2.5 rounded-lg border p-3.5 bg-muted/20">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Expenses by Category
+                  </h4>
+                  {selectedCategory && (
+                    <button
+                      type="button"
+                      className="text-[11px] text-primary hover:underline cursor-pointer"
+                      onClick={() => setSelectedCategory(null)}
+                    >
+                      Clear filter ({selectedCategory})
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  {categoryBreakdown.slice(0, 8).map((cat) => {
+                    const isSelected = selectedCategory === cat.categoryName;
+                    const widthPct = Math.max(
+                      0,
+                      Math.min(100, (Math.max(0, cat.netAmount) / maxCategorySpend) * 100),
+                    );
+                    return (
+                      <button
+                        key={cat.categoryName}
+                        type="button"
+                        onClick={() =>
+                          setSelectedCategory(isSelected ? null : cat.categoryName)
+                        }
+                        className={`w-full text-left rounded-md p-1.5 transition-colors cursor-pointer ${
+                          isSelected ? "bg-accent ring-1 ring-primary/40" : "hover:bg-muted/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium truncate">{cat.categoryName}</span>
+                          <span className="font-mono tabular-nums shrink-0">
+                            {formatCurrency(cat.netAmount)}
+                            {cat.shareOfExpenses !== null && cat.netAmount > 0 && (
+                              <span className="text-muted-foreground ml-1.5">
+                                ({(cat.shareOfExpenses * 100).toFixed(0)}%)
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-rose-500/80 dark:bg-rose-400/80"
+                            style={{ width: `${widthPct}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                  {categoryBreakdown.length > 8 && (
+                    <p className="text-[11px] text-muted-foreground pt-0.5">
+                      Showing top 8 of {categoryBreakdown.length} categories. Click a category to filter transactions below.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Transactions list */}
+            {visible.length === 0 ? (
+              <div className="py-10 text-center text-sm text-muted-foreground">
+                No transactions match the current filter for {formatMonthLabel(month.monthKey)}.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {visible.map((tx) => (
+                  <TransactionAuditRow
+                    key={tx.rowKey}
+                    tx={tx}
+                    formatCurrency={formatCurrency}
+                    formatAmountInCurrency={formatAmountInCurrency}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </ScrollArea>
       </SheetContent>
     </Sheet>

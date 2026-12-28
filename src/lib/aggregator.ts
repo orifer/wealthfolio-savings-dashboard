@@ -1,4 +1,5 @@
 import type {
+  CategorySpendRow,
   ClassifiedTransaction,
   CustomDateRange,
   DateRangePreset,
@@ -295,4 +296,48 @@ function emptySummary(baseCurrency: string): SavingsSummary {
     missingFxCurrencies: [],
     usedFallbackSpotFxCount: 0,
   };
+}
+
+/**
+ * Compute net expense breakdown by category for a single month.
+ * Refunds assigned to a category offset that category's gross spending.
+ * Sorted by net spend descending.
+ */
+export function computeMonthCategoryBreakdown(month: MonthlySavingsRow): CategorySpendRow[] {
+  const byCategory = new Map<
+    string,
+    { grossAmount: number; refunds: number; transactionCount: number }
+  >();
+
+  for (const tx of month.transactions) {
+    if (tx.bucket !== "expense" && tx.bucket !== "refund") continue;
+    const key = tx.categoryName?.trim() || "Uncategorized";
+    const existing = byCategory.get(key) ?? {
+      grossAmount: 0,
+      refunds: 0,
+      transactionCount: 0,
+    };
+    if (tx.bucket === "expense") {
+      existing.grossAmount += tx.baseAmount;
+    } else {
+      existing.refunds += tx.baseAmount;
+    }
+    existing.transactionCount += 1;
+    byCategory.set(key, existing);
+  }
+
+  const rows: CategorySpendRow[] = [];
+  for (const [categoryName, data] of byCategory.entries()) {
+    const netAmount = data.grossAmount - data.refunds;
+    rows.push({
+      categoryName,
+      grossAmount: data.grossAmount,
+      refunds: data.refunds,
+      netAmount,
+      shareOfExpenses: month.expenses > 0 ? netAmount / month.expenses : null,
+      transactionCount: data.transactionCount,
+    });
+  }
+
+  return rows.sort((a, b) => b.netAmount - a.netAmount);
 }

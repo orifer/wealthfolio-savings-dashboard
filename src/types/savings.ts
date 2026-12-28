@@ -22,6 +22,8 @@ export interface SavingsSettings {
   includeInvestmentIncome: boolean;
   includeInvestmentFeesAndTaxes: boolean;
   rollingAverageMonths: 0 | 3 | 6;
+  /** Optional target savings rate percentage (e.g. 30 for 30%), null to hide */
+  savingsRateTargetPct: number | null;
 }
 
 export const DEFAULT_SAVINGS_SETTINGS: SavingsSettings = {
@@ -30,7 +32,17 @@ export const DEFAULT_SAVINGS_SETTINGS: SavingsSettings = {
   includeInvestmentIncome: true,
   includeInvestmentFeesAndTaxes: true,
   rollingAverageMonths: 3,
+  savingsRateTargetPct: null,
 };
+
+export interface CategorySpendRow {
+  categoryName: string;
+  grossAmount: number;
+  refunds: number;
+  netAmount: number;
+  shareOfExpenses: number | null;
+  transactionCount: number;
+}
 
 export type TransactionBucket = "income" | "expense" | "refund" | "excluded";
 
