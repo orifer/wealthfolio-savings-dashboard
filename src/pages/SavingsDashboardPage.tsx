@@ -312,6 +312,7 @@ export function SavingsDashboardPage({ ctx }: { ctx: AddonContext }) {
               summary={report.summary}
               months={report.months}
               formatCurrency={formatters.formatCurrency}
+              formatCompactCurrency={formatters.formatCompactCurrency}
               formatRate={formatters.formatRate}
               includeCurrentInAverages={settings.includeCurrentMonthInAverages}
             />

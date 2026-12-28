@@ -1,29 +1,25 @@
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@wealthfolio/ui";
 import { ArrowDownRight, ArrowUpRight, CalendarClock, PiggyBank, TrendingUp, Wallet } from "lucide-react";
 import { formatMonthLabel } from "../lib/dates";
+import { tint, WF_COLORS } from "../lib/theme";
 import type { MonthlySavingsRow, SavingsSummary } from "../types/savings";
-
-const EMERALD = "#10b981";
-const ROSE = "#f43f5e";
-const AMBER = "#f59e0b";
-const BLUE = "#3b82f6";
 
 interface KpiCardsProps {
   summary: SavingsSummary;
   months: MonthlySavingsRow[];
   formatCurrency: (value: number) => string;
+  formatCompactCurrency: (value: number) => string;
   formatRate: (value: number | null) => string;
   includeCurrentInAverages: boolean;
 }
 
-/** Mini SVG circular gauge for savings rate */
 function SavingsRateRing({ rate }: { rate: number | null }) {
   const pct = rate === null ? 0 : Math.max(0, Math.min(100, rate * 100));
   const isNeg = rate !== null && rate < 0;
   const radius = 17;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (pct / 100) * circumference;
-  const strokeColor = isNeg ? ROSE : EMERALD;
+  const strokeColor = isNeg ? WF_COLORS.loss : WF_COLORS.gain;
 
   return (
     <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style={{ flexShrink: 0 }}>
@@ -63,10 +59,9 @@ function SavingsRateRing({ rate }: { rate: number | null }) {
   );
 }
 
-/** Mini SVG sparkline of completed months' savings */
 function SavingsSparkline({ values }: { values: number[] }) {
   if (values.length < 2) return null;
-  const width = 92;
+  const width = 88;
   const height = 32;
   const min = Math.min(...values, 0);
   const max = Math.max(...values, 1);
@@ -80,7 +75,7 @@ function SavingsSparkline({ values }: { values: number[] }) {
   });
 
   const last = values[values.length - 1];
-  const color = last >= 0 ? EMERALD : ROSE;
+  const color = last >= 0 ? WF_COLORS.gain : WF_COLORS.loss;
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" style={{ flexShrink: 0 }}>
@@ -104,6 +99,7 @@ export function KpiCards({
   summary,
   months,
   formatCurrency,
+  formatCompactCurrency,
   formatRate,
   includeCurrentInAverages,
 }: KpiCardsProps) {
@@ -121,9 +117,17 @@ export function KpiCards({
       ? Math.max(0, Math.min(100, (current.savings / current.income) * 100))
       : 0;
 
+  const delta = summary.latestVsAverageDelta;
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {/* 1. Latest Completed Month */}
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+        gap: "1rem",
+      }}
+    >
+      {/* 1. Latest Completed Month + Delta vs Average */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -137,12 +141,24 @@ export function KpiCards({
               <div className="min-w-0">
                 <div
                   className="text-2xl font-bold tabular-nums"
-                  style={{ color: latest.savings >= 0 ? EMERALD : ROSE }}
+                  style={{ color: latest.savings >= 0 ? WF_COLORS.gain : WF_COLORS.loss }}
                 >
                   {formatCurrency(latest.savings)}
                 </div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {formatMonthLabel(latest.monthKey)} • {formatRate(latest.savingsRate)} saved
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <span>{formatMonthLabel(latest.monthKey)}</span>
+                  {delta !== null && Math.abs(delta) >= 1 && (
+                    <>
+                      <span>•</span>
+                      <span
+                        className="font-mono font-medium"
+                        style={{ color: delta >= 0 ? WF_COLORS.gain : WF_COLORS.loss }}
+                      >
+                        {delta >= 0 ? "+" : ""}
+                        {formatCompactCurrency(delta)} vs avg
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
               <SavingsRateRing rate={latest.savingsRate} />
@@ -159,7 +175,7 @@ export function KpiCards({
           <CardTitle className="text-sm font-medium text-muted-foreground">
             Current Month
           </CardTitle>
-          <CalendarClock className="h-4 w-4" style={{ color: AMBER }} />
+          <CalendarClock className="h-4 w-4" style={{ color: WF_COLORS.warning }} />
         </CardHeader>
         <CardContent>
           {current ? (
@@ -167,24 +183,23 @@ export function KpiCards({
               <div className="flex items-baseline justify-between gap-2">
                 <div
                   className="text-2xl font-bold tabular-nums"
-                  style={{ color: current.savings >= 0 ? EMERALD : ROSE }}
+                  style={{ color: current.savings >= 0 ? WF_COLORS.gain : WF_COLORS.loss }}
                 >
                   {formatCurrency(current.savings)}
                 </div>
-                <span className="text-xs font-mono font-semibold" style={{ color: AMBER }}>
+                <span className="text-xs font-mono font-semibold" style={{ color: WF_COLORS.warning }}>
                   {formatRate(current.savingsRate)}
                 </span>
               </div>
-              {/* Mini kept vs spent progress bar */}
               <div
                 className="mt-2.5 w-full rounded-full overflow-hidden"
-                style={{ height: 6, backgroundColor: "rgba(244, 63, 94, 0.25)" }}
+                style={{ height: 6, backgroundColor: tint(WF_COLORS.loss, 24) }}
               >
                 <div
                   className="h-full rounded-full"
                   style={{
                     width: `${currentKeepPct}%`,
-                    backgroundColor: EMERALD,
+                    backgroundColor: WF_COLORS.gain,
                     transition: "width 0.3s ease",
                   }}
                 />
@@ -194,7 +209,10 @@ export function KpiCards({
                 <Badge
                   variant="outline"
                   className="text-[10px] px-1.5 py-0"
-                  style={{ borderColor: "rgba(245, 158, 11, 0.45)", color: AMBER }}
+                  style={{
+                    borderColor: tint(WF_COLORS.warning, 45),
+                    color: WF_COLORS.warning,
+                  }}
                 >
                   In progress
                 </Badge>
@@ -206,13 +224,13 @@ export function KpiCards({
         </CardContent>
       </Card>
 
-      {/* 3. Average Monthly Savings */}
+      {/* 3. Monthly Savings Pace + Projected Annual */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Average Monthly Savings
+            Average Monthly Pace
           </CardTitle>
-          <TrendingUp className="h-4 w-4" style={{ color: BLUE }} />
+          <TrendingUp className="h-4 w-4" style={{ color: WF_COLORS.accent }} />
         </CardHeader>
         <CardContent>
           {summary.averageMonthlySavings !== null ? (
@@ -221,19 +239,21 @@ export function KpiCards({
                 <div
                   className="text-2xl font-bold tabular-nums"
                   style={{
-                    color: summary.averageMonthlySavings >= 0 ? EMERALD : ROSE,
+                    color: summary.averageMonthlySavings >= 0 ? WF_COLORS.gain : WF_COLORS.loss,
                   }}
                 >
                   {formatCurrency(summary.averageMonthlySavings)}
                 </div>
-                <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span>
-                    {summary.monthsIncludedInAverages}{" "}
-                    {includeCurrentInAverages ? "mo." : "completed"}
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="font-mono font-medium" style={{ color: WF_COLORS.accent }}>
+                    {summary.annualizedSavingsPace !== null
+                      ? `${formatCompactCurrency(summary.annualizedSavingsPace)}/yr`
+                      : formatRate(summary.averageSavingsRate)}
                   </span>
                   <span>•</span>
-                  <span className="font-mono font-medium" style={{ color: BLUE }}>
-                    {formatRate(summary.averageSavingsRate)}
+                  <span>
+                    {formatRate(summary.averageSavingsRate)} ({summary.monthsIncludedInAverages}{" "}
+                    {includeCurrentInAverages ? "mo." : "comp."})
                   </span>
                 </div>
               </div>
@@ -256,30 +276,30 @@ export function KpiCards({
         <CardContent>
           <div
             className="text-2xl font-bold tabular-nums"
-            style={{ color: summary.totalSavings >= 0 ? EMERALD : ROSE }}
+            style={{ color: summary.totalSavings >= 0 ? WF_COLORS.gain : WF_COLORS.loss }}
           >
             {formatCurrency(summary.totalSavings)}
           </div>
           <div
             className="mt-2.5 w-full rounded-full overflow-hidden flex"
-            style={{ height: 6, backgroundColor: "rgba(244, 63, 94, 0.35)" }}
+            style={{ height: 6, backgroundColor: tint(WF_COLORS.loss, 30) }}
           >
             <div
               className="h-full"
               style={{
                 width: `${totalKeepPct}%`,
-                backgroundColor: EMERALD,
+                backgroundColor: WF_COLORS.gain,
                 transition: "width 0.3s ease",
               }}
             />
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
             <span className="inline-flex items-center gap-0.5">
-              <ArrowUpRight className="h-3 w-3" style={{ color: EMERALD }} />
+              <ArrowUpRight className="h-3 w-3" style={{ color: WF_COLORS.gain }} />
               {formatCurrency(summary.totalIncome)}
             </span>
             <span className="inline-flex items-center gap-0.5">
-              <ArrowDownRight className="h-3 w-3" style={{ color: ROSE }} />
+              <ArrowDownRight className="h-3 w-3" style={{ color: WF_COLORS.loss }} />
               {formatCurrency(summary.totalExpenses)}
             </span>
           </div>

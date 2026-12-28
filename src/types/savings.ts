@@ -133,6 +133,12 @@ export interface SavingsSummary {
   averageMonthlySavings: number | null;
   /** Weighted savings rate = totalSavings / totalIncome across months included in averages */
   averageSavingsRate: number | null;
+  /** Projected annual savings based on averageMonthlySavings * 12 */
+  annualizedSavingsPace: number | null;
+  /** Difference between latestCompletedMonth.savings and averageMonthlySavings */
+  latestVsAverageDelta: number | null;
+  /** Consecutive most-recent completed months with savings >= 0 */
+  positiveStreakMonths: number;
   totalIncome: number;
   totalExpenses: number;
   totalRefunds: number;

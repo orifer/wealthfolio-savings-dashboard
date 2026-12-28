@@ -13,6 +13,7 @@ import {
 } from "@wealthfolio/ui";
 import { computeMonthCategoryBreakdown } from "../lib/aggregator";
 import { formatMonthLabel } from "../lib/dates";
+import { WF_COLORS } from "../lib/theme";
 import type { ClassifiedTransaction, MonthlySavingsRow, TransactionBucket } from "../types/savings";
 
 interface MonthDetailSheetProps {
@@ -197,7 +198,7 @@ export function MonthDetailSheet({
                         >
                           <div
                             className="h-full rounded-full"
-                            style={{ width: `${widthPct}%`, backgroundColor: "#f43f5e" }}
+                            style={{ width: `${widthPct}%`, backgroundColor: WF_COLORS.loss }}
                           />
                         </div>
                       </button>

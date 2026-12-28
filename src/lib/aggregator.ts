@@ -241,6 +241,21 @@ function buildSummary(
   const averageMonthlySavings =
     monthsForAverages.length > 0 ? avgSavings / monthsForAverages.length : null;
   const averageSavingsRate = avgIncome > 0 ? avgSavings / avgIncome : null;
+  const annualizedSavingsPace =
+    averageMonthlySavings !== null ? averageMonthlySavings * 12 : null;
+  const latestVsAverageDelta =
+    latestCompletedMonth !== null && averageMonthlySavings !== null
+      ? latestCompletedMonth.savings - averageMonthlySavings
+      : null;
+
+  let positiveStreakMonths = 0;
+  for (let i = completedMonths.length - 1; i >= 0; i--) {
+    if (completedMonths[i].savings >= 0) {
+      positiveStreakMonths += 1;
+    } else {
+      break;
+    }
+  }
 
   let totalIncome = 0;
   let totalExpenses = 0;
@@ -269,6 +284,9 @@ function buildSummary(
     currentMonth,
     averageMonthlySavings,
     averageSavingsRate,
+    annualizedSavingsPace,
+    latestVsAverageDelta,
+    positiveStreakMonths,
     totalIncome,
     totalExpenses,
     totalRefunds,
@@ -287,6 +305,9 @@ function emptySummary(baseCurrency: string): SavingsSummary {
     currentMonth: null,
     averageMonthlySavings: null,
     averageSavingsRate: null,
+    annualizedSavingsPace: null,
+    latestVsAverageDelta: null,
+    positiveStreakMonths: 0,
     totalIncome: 0,
     totalExpenses: 0,
     totalRefunds: 0,
@@ -335,6 +356,55 @@ export function computeMonthCategoryBreakdown(month: MonthlySavingsRow): Categor
       refunds: data.refunds,
       netAmount,
       shareOfExpenses: month.expenses > 0 ? netAmount / month.expenses : null,
+      transactionCount: data.transactionCount,
+    });
+  }
+
+  return rows.sort((a, b) => b.netAmount - a.netAmount);
+}
+
+/**
+ * Compute net expense breakdown by category across all months in the selected period.
+ * Refunds assigned to a category offset that category's gross spending.
+ */
+export function computePeriodCategoryBreakdown(
+  months: MonthlySavingsRow[],
+): CategorySpendRow[] {
+  const byCategory = new Map<
+    string,
+    { grossAmount: number; refunds: number; transactionCount: number }
+  >();
+
+  let totalNetExpenses = 0;
+  for (const month of months) {
+    totalNetExpenses += month.expenses;
+    for (const tx of month.transactions) {
+      if (tx.bucket !== "expense" && tx.bucket !== "refund") continue;
+      const key = tx.categoryName?.trim() || "Uncategorized";
+      const existing = byCategory.get(key) ?? {
+        grossAmount: 0,
+        refunds: 0,
+        transactionCount: 0,
+      };
+      if (tx.bucket === "expense") {
+        existing.grossAmount += tx.baseAmount;
+      } else {
+        existing.refunds += tx.baseAmount;
+      }
+      existing.transactionCount += 1;
+      byCategory.set(key, existing);
+    }
+  }
+
+  const rows: CategorySpendRow[] = [];
+  for (const [categoryName, data] of byCategory.entries()) {
+    const netAmount = data.grossAmount - data.refunds;
+    rows.push({
+      categoryName,
+      grossAmount: data.grossAmount,
+      refunds: data.refunds,
+      netAmount,
+      shareOfExpenses: totalNetExpenses > 0 ? netAmount / totalNetExpenses : null,
       transactionCount: data.transactionCount,
     });
   }

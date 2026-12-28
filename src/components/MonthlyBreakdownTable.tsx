@@ -14,11 +14,12 @@ import {
 } from "@wealthfolio/ui";
 import { ChevronRight } from "lucide-react";
 import { formatMonthLabel } from "../lib/dates";
+import { tint, WF_COLORS } from "../lib/theme";
 import type { MonthlySavingsRow } from "../types/savings";
 
-const EMERALD = "#10b981";
-const ROSE = "#f43f5e";
-const AMBER = "#f59e0b";
+const EMERALD = WF_COLORS.gain;
+const ROSE = WF_COLORS.loss;
+const AMBER = WF_COLORS.warning;
 
 interface MonthlyBreakdownTableProps {
   months: MonthlySavingsRow[];
@@ -71,7 +72,7 @@ export function MonthlyBreakdownTable({
                     className="cursor-pointer transition-colors hover:bg-muted/50"
                     style={
                       row.isIncomplete
-                        ? { backgroundColor: "rgba(245, 158, 11, 0.05)" }
+                        ? { backgroundColor: tint(AMBER, 6) }
                         : undefined
                     }
                   >

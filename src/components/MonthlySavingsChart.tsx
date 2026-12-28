@@ -24,12 +24,13 @@ import {
   YAxis,
 } from "@wealthfolio/ui/chart";
 import { formatMonthLabel } from "../lib/dates";
+import { tint, WF_COLORS } from "../lib/theme";
 import type { MonthlySavingsRow } from "../types/savings";
 
-const EMERALD = "#10b981";
-const ROSE = "#f43f5e";
-const BLUE = "#3b82f6";
-const AMBER = "#f59e0b";
+const EMERALD = WF_COLORS.gain;
+const ROSE = WF_COLORS.loss;
+const BLUE = WF_COLORS.accent;
+const AMBER = WF_COLORS.warning;
 
 interface MonthlySavingsChartProps {
   months: MonthlySavingsRow[];
@@ -119,7 +120,7 @@ export function MonthlySavingsChart({
             <Badge
               variant="outline"
               className="text-xs font-normal"
-              style={{ borderColor: "rgba(245, 158, 11, 0.45)", color: AMBER }}
+              style={{ borderColor: tint(AMBER, 45), color: AMBER }}
             >
               Striped = in progress
             </Badge>

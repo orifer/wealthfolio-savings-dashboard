@@ -2,6 +2,18 @@
 
 All notable changes to the **Savings Dashboard** addon will be documented in this file.
 
+## [1.3.0] - 2026-12-28
+
+### Changed
+- Adopted Wealthfolio's native CSS theme tokens (`--gain`, `--loss`, `--primary`, `--warning`, `--chart-1..7`, and `color-mix` tints) so every chart, badge, gauge, and heatmap matches your active Wealthfolio theme and gain/loss color preference seamlessly.
+- Fixed side-by-side responsive grid layouts (`Where Your Income Went`, `Consistency & Highlights`, and `Yearly Comparison`) using native CSS grid.
+- Upgraded **Where Your Income Went** from a 2-slice donut to a multi-category income allocation donut (**Saved + Top 5 Expense Categories + Other**).
+
+### Added
+- **Projected annual savings pace** (`averageMonthlySavings × 12`) on the Average Monthly Pace KPI card.
+- **Delta vs. average** (`+/− vs avg`) on Last Completed Month.
+- **Positive savings streak** badge (`Nm streak`) and **rate-labeled Monthly Savings Heatmap** tiles.
+
 ## [1.2.0] - 2026-12-28
 
 ### Fixed

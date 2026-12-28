@@ -24,11 +24,12 @@ import {
   YAxis,
 } from "@wealthfolio/ui/chart";
 import { formatShortMonthName } from "../lib/dates";
+import { tint, WF_COLORS } from "../lib/theme";
 import type { MonthlySavingsRow, YearlySavingsRow } from "../types/savings";
 
-const EMERALD = "#10b981";
-const ROSE = "#f43f5e";
-const AMBER = "#f59e0b";
+const EMERALD = WF_COLORS.gain;
+const ROSE = WF_COLORS.loss;
+const AMBER = WF_COLORS.warning;
 
 interface YearlyComparisonSectionProps {
   years: YearlySavingsRow[];
@@ -38,13 +39,7 @@ interface YearlyComparisonSectionProps {
   formatRate: (value: number | null) => string;
 }
 
-const YEAR_LINE_COLORS = [
-  "#10b981",
-  "#3b82f6",
-  "#f59e0b",
-  "#8b5cf6",
-  "#ec4899",
-];
+const YEAR_LINE_COLORS = WF_COLORS.charts;
 
 export function YearlyComparisonSection({
   years,
@@ -74,9 +69,19 @@ export function YearlyComparisonSection({
   });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-12">
+    <div
+      style={
+        chartYears.length > 1
+          ? {
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
+              gap: "1rem",
+            }
+          : undefined
+      }
+    >
       {/* Yearly Summary Table */}
-      <Card className={chartYears.length > 1 ? "lg:col-span-7" : "lg:col-span-12"}>
+      <Card>
         <CardHeader>
           <CardTitle className="text-base">Yearly Comparison</CardTitle>
           <CardDescription>
@@ -107,7 +112,7 @@ export function YearlyComparisonSection({
                           <Badge
                             variant="outline"
                             className="text-[10px] px-1.5 py-0"
-                            style={{ borderColor: "rgba(245, 158, 11, 0.45)", color: AMBER }}
+                            style={{ borderColor: tint(AMBER, 45), color: AMBER }}
                           >
                             YTD
                           </Badge>
@@ -156,7 +161,7 @@ export function YearlyComparisonSection({
 
       {/* Month-by-Month Multi-Year Overlay Chart */}
       {chartYears.length > 1 && (
-        <Card className="lg:col-span-5">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Seasonality by Year</CardTitle>
             <CardDescription>

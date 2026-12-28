@@ -6,7 +6,11 @@ import type {
   ExchangeRate,
   SpendCategory,
 } from "@wealthfolio/addon-sdk";
-import { buildSavingsReport, computeMonthCategoryBreakdown } from "../src/lib/aggregator";
+import {
+  buildSavingsReport,
+  computeMonthCategoryBreakdown,
+  computePeriodCategoryBreakdown,
+} from "../src/lib/aggregator";
 import { classifyActivities, type ClassificationContext } from "../src/lib/classifier";
 import { extractCalendarDate, resolveMonthWindow } from "../src/lib/dates";
 import { buildMonthlySavingsCsv } from "../src/lib/exportCsv";
@@ -760,5 +764,98 @@ describe("Savings Dashboard financial engine", () => {
     );
     expect(lines[1]).toBe("2026-03,In progress,EUR,5000.00,0.00,0.00,0.00,5000.00,100.00");
     expect(lines[2]).toBe("2026-02,Completed,EUR,4500.00,2800.00,0.00,2800.00,1700.00,37.78");
+  });
+
+  it("computes annualized savings pace, delta vs avg, positive streak, and period categories", () => {
+    const foodCat: SpendCategory = {
+      kind: "expense",
+      taxonomyId: "tax-exp",
+      categoryId: "cat-food",
+      key: "food",
+      name: "Food",
+      path: "Food",
+    };
+
+    const activities: ActivityDetails[] = [
+      // Jan: -500 (negative)
+      makeActivity({ id: "j-in", activityType: "DEPOSIT", amount: "2000", date: "2026-01-01" }),
+      makeActivity({ id: "j-out", activityType: "WITHDRAWAL", amount: "2500", date: "2026-01-10" }),
+      // Feb: +1000
+      makeActivity({ id: "f-in", activityType: "DEPOSIT", amount: "3000", date: "2026-02-01" }),
+      makeActivity({ id: "f-out", activityType: "WITHDRAWAL", amount: "2000", date: "2026-02-10" }),
+      // Mar: +2500
+      makeActivity({ id: "m-in", activityType: "DEPOSIT", amount: "4000", date: "2026-03-01" }),
+      makeActivity({ id: "m-out", activityType: "WITHDRAWAL", amount: "1500", date: "2026-03-10" }),
+    ];
+
+    const cashById = new Map<string, CashActivity>([
+      [
+        "f-out",
+        makeCashActivity("f-out", {
+          activityType: "WITHDRAWAL",
+          cashFlowBucket: "spending",
+          netAmount: -2000,
+          assignments: [
+            {
+              id: "af1",
+              activityId: "f-out",
+              taxonomyId: "tax-exp",
+              categoryId: "cat-food",
+              weight: 1,
+              source: "manual",
+              createdAt: "2026-02-10T00:00:00Z",
+              updatedAt: "2026-02-10T00:00:00Z",
+            },
+          ],
+        }),
+      ],
+      [
+        "m-out",
+        makeCashActivity("m-out", {
+          activityType: "WITHDRAWAL",
+          cashFlowBucket: "spending",
+          netAmount: -1500,
+          assignments: [
+            {
+              id: "am1",
+              activityId: "m-out",
+              taxonomyId: "tax-exp",
+              categoryId: "cat-food",
+              weight: 1,
+              source: "manual",
+              createdAt: "2026-03-10T00:00:00Z",
+              updatedAt: "2026-03-10T00:00:00Z",
+            },
+          ],
+        }),
+      ],
+    ]);
+
+    const classified = classifyActivities(
+      activities,
+      makeCtx({
+        cashActivitiesById: cashById,
+        categoriesById: new Map([[foodCat.categoryId, foodCat]]),
+      }),
+    );
+
+    const report = buildSavingsReport(classified, {
+      baseCurrency: "EUR",
+      preset: "ALL",
+      settings: DEFAULT_SAVINGS_SETTINGS,
+      currentMonthKey: "2026-04",
+    });
+
+    // Avg across Jan (-500), Feb (+1000), Mar (+2500) = +1000/mo -> +12,000/yr
+    expect(report.summary.averageMonthlySavings).toBeCloseTo(1000, 6);
+    expect(report.summary.annualizedSavingsPace).toBeCloseTo(12000, 6);
+    // Latest completed (Mar +2500) - avg (+1000) = +1500
+    expect(report.summary.latestVsAverageDelta).toBeCloseTo(1500, 6);
+    // Feb and Mar are positive, Jan is negative -> 2-month positive streak
+    expect(report.summary.positiveStreakMonths).toBe(2);
+
+    const periodCats = computePeriodCategoryBreakdown(report.months);
+    const foodRow = periodCats.find((c) => c.categoryName === "Food")!;
+    expect(foodRow.netAmount).toBeCloseTo(3500, 6);
   });
 });
